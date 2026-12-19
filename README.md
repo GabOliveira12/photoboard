@@ -17,7 +17,7 @@ O storyboard principal **Filme Principal** já vem com os **69 planos extraídos
 - **Sem túnel, proxy, watchdog ou servidor local:** o build estático fala direto com o Supabase em nuvem (Postgres + Storage + Realtime)
 - **Chave no frontend:** chave publicável (`sb_publishable_…`) em `.env.cloud`; pode ser pública, com RLS aplicado. A chave secreta (`sb_secret_…`) não é usada nem embarcada no app.
 
-**Verificação realizada em 19/12/2026** (com `npm run test:cloud`, no app publicado): login errado/correto; 69 planos em 12 páginas com imagens carregadas do Storage em nuvem; tempo real entre duas sessões; upload e exclusão no plano 1.1; criação de cópia (69 originais próprios, zero uploads); menu `⋯` visível; exclusão da cópia com retorno ao principal; PDF com 13 páginas e 69 imagens; estado final limpo e zero erros de console. O acesso externo ao domínio também foi conferido via `r.jina.ai`.
+**Verificação realizada em 19/12/2026** (com `npm run test:cloud`, no app publicado): login errado/correto; 69 planos em 12 páginas com imagens carregadas do Storage em nuvem; tempo real entre duas sessões; upload e exclusão no plano 1.1; criação de cópia (69 originais próprios, zero uploads); menu `⋯` visível; exclusão da cópia com retorno ao principal; PDF com 13 páginas e 69 imagens; estado final limpo e zero erros de console. O acesso externo ao domínio também foi conferido via `r.jina.ai`. A aba **`teste`** e os **13 uploads** que existiam no Supabase local foram migrados para a nuvem e conferidos no app publicado.
 
 > **Limite do plano Free:** o Supabase pode pausar projetos gratuitos após um longo período sem uso; se isso acontecer, reative o projeto no dashboard. O GitHub Pages é público e gratuito. Para um domínio próprio, basta apontar o DNS para o GitHub Pages.
 
@@ -415,7 +415,7 @@ Os dados/PDFs de teste são gravados em `/tmp/pb-e2e-*.pdf`; o estado do banco �
 - criação de cópia pelo `+` (69 planos, 12 páginas, zero uploads, originais próprios), menu `⋯` visível, exclusão da cópia;
 - PDF do principal (13 páginas, 69 imagens) e retorno do banco ao estado inicial; zero erros de console.
 
-**Atenção:** o script limpa abas com prefixo `Teste Cloud` e **remove uploads do plano 1.1 do principal** no início e no fim para deixar o estado limpo. Não execute enquanto alguém estiver editando/uploads nesse plano no projeto de produção; é uma verificação de manutenção. Resultado da última execução: 10 grupos de verificação passaram, estado final `boards: ['Filme Principal']`, 69 planos, 0 uploads, 0 ativos; PDF com 4,18 MB, 13 páginas e 69 imagens.
+**Atenção:** o script limpa abas com prefixo `Teste Cloud` e **remove uploads do plano 1.1 do principal** no início e no fim para deixar o estado limpo. Não execute enquanto alguém estiver editando/uploads nesse plano no projeto de produção; é uma verificação de manutenção. Resultado da última execução: 10 grupos de verificação passaram; principal com 69 planos, 0 uploads e 0 ativos; PDF com 4,18 MB, 13 páginas e 69 imagens. A aba `teste` e seus 13 uploads (migrados do Supabase local) foram preservados.
 
 ## Estrutura de pastas
 
