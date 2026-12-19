@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#121212" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23F5B83D'/%3E%3Cpath d='M13 21c4-5 9-6 14-5v9H13v-4Zm25 5v-9c4-1 8-1 12 2v7H38ZM13 33h38v15c0 3-2 5-5 5H18c-3 0-5-2-5-5V33Zm10 1v18h7V34h-7Zm13 0v18h7V34h-7Z' fill='%23121212'/%3E%3C/svg%3E" />
+    <title>PhotoBoard — Abrindo o estúdio…</title>
+    <style>
+      :root { color-scheme: dark; --bg:#121212; --amber:#f5b83d; --text:#f5f2ec; --muted:#9a9893; --border:#32312e; }
+      * { box-sizing: border-box; }
+      body { margin:0; min-height:100vh; display:flex; flex-direction:column; background: radial-gradient(900px 500px at 50% 0%, rgba(245,184,61,.11), transparent 70%), var(--bg); color:var(--text); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+      header { display:flex; align-items:center; gap:12px; padding:24px clamp(20px,5vw,56px); }
+      header svg { width:44px; height:44px; }
+      .brand { font-size:26px; font-weight:800; letter-spacing:-.04em; } .brand span { color:var(--amber); }
+      main { flex:1; display:grid; place-items:center; padding:24px 20px 70px; }
+      .card { width:min(100%,520px); text-align:center; padding:38px 30px 30px; border:1px solid var(--border); border-radius:24px; background:linear-gradient(180deg,#1e1e1d,#181817); box-shadow:0 35px 90px -25px rgba(0,0,0,.85); }
+      .mark { width:66px; height:66px; margin:0 auto 22px; display:grid; place-items:center; border:1px solid rgba(245,184,61,.3); border-radius:18px; background:rgba(245,184,61,.09); color:var(--amber); }
+      .eyebrow { color:var(--amber); font-size:10px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+      h1 { margin:11px 0 10px; font-size:clamp(28px,6vw,37px); letter-spacing:-.04em; line-height:1.08; }
+      p { margin:0 auto 20px; max-width:390px; color:var(--muted); font-size:14px; line-height:1.65; }
+      .spinner { width:27px; height:27px; margin:4px auto 22px; border-radius:50%; border:2.5px solid rgba(245,184,61,.22); border-top-color:var(--amber); animation:spin .9s linear infinite; }
+      @keyframes spin { to { transform:rotate(360deg); } }
+      .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:48px; padding:0 24px; border-radius:12px; background:linear-gradient(180deg,#ffd16c,#f5b83d); color:#1a1408; font-size:14px; font-weight:800; text-decoration:none; box-shadow:0 8px 24px rgba(245,184,61,.2); }
+      .btn:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+      .note { margin-top:18px; color:#6f6e6a; font-size:11px; }
+      .error { display:none; margin:0 auto 16px; padding:10px 12px; max-width:400px; border-radius:10px; background:rgba(240,100,100,.09); border:1px solid rgba(240,100,100,.25); color:#ffc2bd; font-size:12px; line-height:1.5; }
+      .error.show { display:block; }
+      footer { padding:18px 20px 24px; text-align:center; color:#65635f; font-size:11px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <svg viewBox="0 0 56 56" fill="none" aria-hidden="true">
+        <defs><linearGradient id="a" x1="6" y1="3" x2="51" y2="54" gradientUnits="userSpaceOnUse"><stop stop-color="#FFD066"/><stop offset="1" stop-color="#F5B83D"/></linearGradient></defs>
+        <rect x="1.5" y="1.5" width="53" height="53" rx="14" fill="url(#a)"/>
+        <g fill="#17130B"><path d="M10.2 19.3 40 11.7l2.4 9.4-29.8 7.6z"/><path d="m15.4 19.4 5.2-1.3 1.9 7.2-5.2 1.3zM25.6 16.8l5.2-1.3 1.9 7.2-5.2 1.3zM35.7 14.2l5.2-1.3 1.9 7.2-5.2 1.3z" fill="#F5B83D"/><rect x="9.2" y="27.8" width="37.6" height="21.4" rx="4.6"/><path d="M24.6 33.1c0-1 1.1-1.6 1.9-1.1l9.2 5.6c.8.5.8 1.6 0 2.1l-9.2 5.5c-.8.5-1.9-.1-1.9-1.1v-11Z" fill="#F5B83D"/></g>
+      </svg>
+      <div class="brand">Photo<span>Board</span></div>
+    </header>
+    <main>
+      <div class="card">
+        <div class="mark" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0-6v0a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2 2 2 0 0 1-2-2 2 2 0 0 0-4 0 2 2 0 0 1-2 2 2 2 0 0 1-2-2 2 2 0 0 0-4 0 2 2 0 0 1-2 2Z"/><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M10 13.5v3l3-1.5-3-1.5Z"/></svg>
+        </div>
+        <div class="eyebrow">Estúdio PhotoBoard</div>
+        <h1>Abrindo seu estúdio…</h1>
+        <p>Você está sendo levado para o storyboard do Primavera. Se a página não abrir sozinha, use o botão abaixo.</p>
+        <div class="error" id="error" role="alert">Não foi possível carregar o endereço atual do estúdio. Verifique sua conexão e toque em “Tentar novamente”.</div>
+        <div class="spinner" id="spinner" aria-hidden="true"></div>
+        <a class="btn" id="open" href="#" rel="noopener">Abrir o PhotoBoard agora</a>
+        <div class="note">Senha de acesso: <strong>primavera123</strong> · Conexão protegida via HTTPS</div>
+      </div>
+    </main>
+    <footer>PhotoBoard · Storyboards para Cinema</footer>
+    <script>
+      (function () {
+        'use strict';
+        var FALLBACK = 'https://polymer-pocket-attempted-mild.trycloudflare.com';
+        var API = 'https://api.github.com/repos/GabOliveira12/photoboard/contents/current-url.json';
+        var RAW = 'https://raw.githubusercontent.com/GabOliveira12/photoboard/main/current-url.json';
+        var open = document.getElementById('open');
+        var error = document.getElementById('error');
+        var spinner = document.getElementById('spinner');
+        var attempts = 0;
+
+        function valid(value) {
+          return typeof value === 'string' && /^https:\/\/[a-z0-9-]+\.trycloudflare\.com\/?$/.test(value);
+        }
+        function go(url) {
+          open.href = url;
+          window.location.replace(url);
+        }
+        // A API do GitHub reflete o commit imediatamente; o raw.githubusercontent
+        // pode ficar em cache por alguns minutos após uma renovação do túnel.
+        function loadCurrent() {
+          return fetch(API + '?t=' + Date.now(), {
+            cache: 'no-store',
+            headers: { Accept: 'application/vnd.github.raw+json' }
+          })
+            .then(function (r) { if (!r.ok) throw new Error('http'); return r.text(); })
+            .then(function (text) { return JSON.parse(text); })
+            .catch(function () {
+              return fetch(RAW + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+                if (!r.ok) throw new Error('http');
+                return r.json();
+              });
+            });
+        }
+        function retry() {
+          error.classList.remove('show');
+          spinner.style.display = '';
+          attempts += 1;
+          loadCurrent()
+            .then(function (data) {
+              var target = valid(data && data.url) ? data.url : null;
+              if (!target) throw new Error('url');
+              go(target);
+            })
+            .catch(function () {
+              if (attempts < 2) {
+                setTimeout(retry, 1200);
+                return;
+              }
+              spinner.style.display = 'none';
+              error.classList.add('show');
+              open.href = FALLBACK;
+              open.textContent = 'Tentar abrir mesmo assim';
+            });
+        }
+        open.addEventListener('click', function (event) {
+          if (!open.getAttribute('href') || open.getAttribute('href') === '#') {
+            event.preventDefault();
+            retry();
+          }
+        });
+        retry();
+        setTimeout(function () {
+          if (window.location.href.indexOf('github.io') >= 0) {
+            attempts = 0;
+            retry();
+          }
+        }, 14000);
+      })();
+    </script>
+  </body>
+</html>
