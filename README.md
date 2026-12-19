@@ -6,43 +6,30 @@ O storyboard principal **Filme Principal** já vem com os **69 planos extraídos
 
 ![Tela inicial do PhotoBoard](screenshots/01-login.png)
 
-## Publicação atual — link estável
+## Publicação em produção — link estável
 
 ### 👉 [https://gaboliveira12.github.io/photoboard/](https://gaboliveira12.github.io/photoboard/) · senha `primavera123`
 
-**Compartilhe este link.** Ele é o portal estático do PhotoBoard no GitHub Pages da conta **GabOliveira12** (repositório [`GabOliveira12/photoboard`](https://github.com/GabOliveira12/photoboard)) e redireciona automaticamente para o endereço público vigente do app. O endereço técnico do túnel muda quando ele é renovado; o portal não muda.
+**Não depende mais deste Mac.** O app está hospedado no **GitHub Pages** da conta **GabOliveira12** e usa um projeto **Supabase em nuvem** para banco, Storage e Realtime. Pode desligar o computador: o site continua no ar em qualquer máquina ou rede.
 
-O app em si continua rodando localmente (Supabase local + `scripts/public-server.mjs` + Cloudflare Quick Tunnel). O portal é só a porta de entrada fixa.
+- **Repositório do app:** <https://github.com/GabOliveira12/photoboard> (branch `main`, GitHub Pages na raiz, base `/photoboard/`)
+- **Backend:** Supabase em nuvem — projeto `gotpgqqowluvgyxeooby` (`https://gotpgqqowluvgyxeooby.supabase.co`), org GabOliveira12's Org, plano Free
+- **Sem túnel, proxy, watchdog ou servidor local:** o build estático fala direto com o Supabase em nuvem (Postgres + Storage + Realtime)
+- **Chave no frontend:** chave publicável (`sb_publishable_…`) em `.env.cloud`; pode ser pública, com RLS aplicado. A chave secreta (`sb_secret_…`) não é usada nem embarcada no app.
 
-### Como o link estável se mantém no ar
+**Verificação realizada em 19/12/2026** (com `npm run test:cloud`, no app publicado): login errado/correto; 69 planos em 12 páginas com imagens carregadas do Storage em nuvem; tempo real entre duas sessões; upload e exclusão no plano 1.1; criação de cópia (69 originais próprios, zero uploads); menu `⋯` visível; exclusão da cópia com retorno ao principal; PDF com 13 páginas e 69 imagens; estado final limpo e zero erros de console. O acesso externo ao domínio também foi conferido via `r.jina.ai`.
 
-1. **Portal no GitHub Pages** (`GabOliveira12/photoboard`): `index.html` busca a URL vigente em `current-url.json` pela API do GitHub (leitura imediata; fallback para `raw.githubusercontent.com`) e redireciona. O portal não precisa ser reconstruído quando o túnel muda.
-2. **Watchdog local** ([`scripts/public-watchdog.mjs`](scripts/public-watchdog.mjs)):
-   - verifica a saúde do servidor público e do túnel a cada 20 s;
-   - após duas falhas, recria o Cloudflare Quick Tunnel, aguarda DNS + health check e grava a nova URL em `.public-demo/url.txt`;
-   - atualiza `current-url.json` no repositório **GabOliveira12/photoboard** usando explicitamente o token da conta **GabOliveira12** (`gh auth token --user GabOliveira12`; o token não é gravado em arquivo);
-   - no macOS, inicia `caffeinate -ims -w <pid>` para evitar suspensão por inatividade.
-3. **Servidor público** ([`scripts/public-server.mjs`](scripts/public-server.mjs)): serve `dist-public/` e encaminha apenas `/rest/`, `/storage/` e `/realtime/` do Supabase local no mesmo domínio HTTPS.
+> **Limite do plano Free:** o Supabase pode pausar projetos gratuitos após um longo período sem uso; se isso acontecer, reative o projeto no dashboard. O GitHub Pages é público e gratuito. Para um domínio próprio, basta apontar o DNS para o GitHub Pages.
 
-**Teste de recuperação realizado:** o processo do túnel foi encerrado manualmente; o watchdog detectou, criou um novo túnel em ~30 s e atualizou `current-url.json` no repositório correto. O portal passou a redirecionar para a nova URL e uma busca externa via `r.jina.ai` (fora desta rede) retornou o conteúdo do app pelo link estável.
-
-> **Limite:** a publicação ainda depende deste Mac, do Supabase local e da internet local. O `caffeinate` evita o sono por inatividade, mas não cobre desligamento, reinício do Mac ou queda de internet. Se o Mac reiniciar, rode `./scripts/start-public-demo.sh` — o túnel é recriado, o watchdog volta e o portal continua o mesmo (o script imprime o link direto e o portal).
->
-> Para disponibilidade **24/7 independente deste computador**, é necessário publicar com **Supabase em nuvem + hospedagem estática** — veja [Configurando o Supabase em produção](#configurando-o-supabase-em-produção).
-
-### Religar / parar a publicação local
+### Reimplantar o frontend
 
 ```bash
-# Pré-requisito: Supabase local ativo (supabase start)
-./scripts/start-public-demo.sh    # sobe proxy + túnel + watchdog e imprime o link direto e o portal
-./scripts/stop-public-demo.sh     # encerra watchdog, túnel e servidor público
+npm run build:cloud      # gera dist-cloud/ com base /photoboard/ e o Supabase em nuvem
+# publique o conteúdo de dist-cloud/ na raiz da branch main de GabOliveira12/photoboard
+# (inclua um arquivo .nojekyll vazio; o GitHub Pages reconstrói em ~30 s)
 ```
 
-- Portal estável: <https://gaboliveira12.github.io/photoboard/>
-- Link direto vigente: `.public-demo/url.txt`
-- Logs: `.public-demo/logs/` (`watchdog.log`, `tunnel.log`, `public-server.log`)
-- PIDs: `.public-demo/*.pid`
-- Repositório do portal: <https://github.com/GabOliveira12/photoboard>
+O histórico antigo de túnel/watchdog foi removido do projeto; a publicação agora é somente GitHub Pages + Supabase em nuvem.
 
 ## Demonstração local
 
@@ -157,8 +144,8 @@ Se os processos locais não estiverem mais ativos, siga [Rodando localmente](#ro
 - **Backend:** Supabase (Postgres 17, Storage, Realtime/Postgres Changes, RPC).
 - **PDF:** jsPDF 3 (geração direta, sem html2canvas).
 - **Ícones:** lucide-react. **Fontes:** Sora Variable + Manrope Variable.
-- **Testes:** Playwright Core com Google Chrome + `@supabase/supabase-js` (admin apenas no teste/seed).
-- **Sem servidor de aplicação:** o app é estático e fala direto com o Supabase; o seed é um script Node local.
+- **Testes:** Playwright Core com Google Chrome + `@supabase/supabase-js` (admin apenas no teste local/seed; a verificação em nuvem usa a chave publicável).
+- **Sem servidor de aplicação:** o app é estático e fala direto com o Supabase (nuvem em produção, local no desenvolvimento).
 
 ## Rodando localmente
 
@@ -186,27 +173,32 @@ Comandos úteis:
 ```bash
 npm run build              # gera dist/
 npm run preview            # serve dist/ em 127.0.0.1:4173
-npm run build:public       # gera dist-public/ (modo same-origin para o proxy público)
+npm run build:cloud        # gera dist-cloud/ (Supabase em nuvem + base /photoboard/)
+npm run upload:cloud       # envia as 69 imagens ao bucket do Supabase em nuvem
+npm run test:cloud         # verifica o app publicado na nuvem
 npm run merge:data         # revalida e recombina os lotes extraídos do PDF
 npm test                   # e2e completo (requer Supabase + seed + dev server)
 ```
 
 Para limpar o estado local: `supabase db reset && npm run seed`. O seed é idempotente.
 
-## Configurando o Supabase em produção
+## Publicação em nuvem — como foi configurada (reprodutível)
 
-### 1. Criar o projeto
-Crie um projeto em <https://supabase.com/dashboard>. Em **Project Settings → API**, copie:
-- Project URL;
-- chave `anon` / publishable;
-- chave `service_role` (secreta — usada apenas no seed local, nunca no frontend).
+O projeto publicado usa um **projeto Supabase em nuvem** (plano Free) e o **GitHub Pages** da conta GabOliveira12. Não há mais dependência do Supabase local, de túnel ou deste computador.
+
+### 1. Projeto Supabase em nuvem
+
+Projeto: **`gotpgqqowluvgyxeooby`** — `https://gotpgqqowluvgyxeooby.supabase.co` (org GabOliveira12's Org, plano Free).
+
+Em **Project Settings → API Keys**, copie a **publishable key** (`sb_publishable_…`). A chave legada `anon` também funciona. A chave **secreta** (`sb_secret_…` / `service_role`) não é necessária para o app publicado e não deve ir para o frontend.
 
 ### 2. Aplicar a migration
+
 Abra **SQL Editor → New query**, cole todo o conteúdo de:
 
 [`supabase/migrations/20261217000000_photoboard_init.sql`](supabase/migrations/20261217000000_photoboard_init.sql)
 
-E clique em **Run**. Em um único script, ela cria:
+E clique em **Run** (o editor avisa que o script contém operações destrutivas por causa dos `drop policy if exists`; confirme em **Run query**). Em um único script, ela cria:
 
 - `app_config` e a RPC `verify_app_password` (senha em hash SHA-256);
 - tabelas `storyboards`, `shots`, `shot_images`, índices e constraints;
@@ -224,42 +216,44 @@ supabase db push
 
 > Se o seu plano/instalação não permitir criar o bucket via SQL, crie manualmente em **Storage → New bucket**: nome **`shot-images`**, **Public bucket** ligado, limite 10 MB, MIME types `image/jpeg`, `image/png`, `image/webp`; depois rode apenas o bloco de políticas de `storage.objects` da migration.
 
-### 3. Configurar as variáveis
-Copie [`.env.example`](.env.example) para `.env.local` e preencha:
+### 3. Configurar as variáveis da nuvem
+
+O arquivo `.env.cloud` (não versionado) guarda a configuração do build publicado:
 
 ```env
-# Frontend (embutidas no bundle — podem ser públicas)
-VITE_SUPABASE_URL=https://SEU-PROJETO.supabase.co
-VITE_SUPABASE_ANON_KEY=sua_anon_key
+VITE_SUPABASE_URL=https://gotpgqqowluvgyxeooby.supabase.co
+VITE_SUPABASE_ANON_KEY=sb_publishable_...   # chave publicável (segura no bundle)
 VITE_SUPABASE_BUCKET=shot-images
 VITE_APP_PASSWORD=primavera123
-
-# Apenas para o seed (NÃO use prefixo VITE_ e não exponha)
-SUPABASE_URL=https://SEU-PROJETO.supabase.co
-SUPABASE_SERVICE_ROLE_KEY=sua_service_role_key
+VITE_BASE_PATH=/photoboard/
 ```
 
-`VITE_APP_PASSWORD` é somente um fallback usado se a RPC de verificação ainda não existir; a validação normal acontece no banco pelo hash de `app_config`.
+`.env.cloud` é lido por `npm run build:cloud`, `npm run upload:cloud` e `npm run test:cloud`. O `.env.local` continua sendo a configuração do Supabase local usada no desenvolvimento e no `npm test` (e2e local), que usa `SUPABASE_SERVICE_ROLE_KEY` apenas para limpar/seedar o banco local.
 
-### 4. Carregar dados e imagens
+### 4. Carregar dados e imagens na nuvem
+
+O fluxo usado na publicação **não precisa da chave secreta**:
+
+1. No **SQL Editor**, execute [`supabase/cloud-seed.sql`](supabase/cloud-seed.sql) depois da migration. Ele cria o storyboard principal (`Filme Principal`, ID `11111111-1111-4111-8111-111111111111`) e os 69 planos com os originais `principal/shot-001.webp` … `shot-069.webp`, sem uploads e sem imagem ativa. É idempotente (`on conflict do nothing`). Como roda no SQL Editor (usuário `postgres`), os triggers de proteção do principal permitem a carga.
+2. Envie as 69 imagens WebP para o bucket `shot-images` usando a chave publicável (as políticas de Storage permitem o upload):
+
 ```bash
-npm install
-npm run seed
+npm run upload:cloud
 ```
 
-O seed:
-1. garante o storyboard principal (`Filme Principal`), sem alterar um principal já existente;
-2. envia as 69 imagens WebP de `public/shots/` para `shot-images/principal/shot-XXX.webp`;
-3. grava os 69 planos com IDs determinísticos (`20000000-0000-4000-8000-000000000001` … `…069`), ordem e metadados;
-4. pode ser executado novamente sem duplicar dados.
+O script envia `public/shots/shot-XXX.webp` para `shot-images/principal/shot-XXX.webp` (upsert, concorrência 6) e pode ser repetido.
 
-> Se o principal já tiver sido alterado manualmente, os triggers de proteção podem bloquear o upsert; nesse caso limpe o principal ou rode o seed em um banco novo.
+> **Alternativa local:** no Supabase local, `npm run seed` continua fazendo tudo (dados + imagens) com `SUPABASE_SERVICE_ROLE_KEY` de `.env.local` e ID determinístico do principal. Não aponte o seed local para um banco de produção com dados reais.
 
-### 5. Publicar o frontend
+### 5. Publicar o frontend no GitHub Pages
+
 ```bash
-npm run build
+npm run build:cloud
 ```
-Publique a pasta `dist/` em Vercel, Netlify, Cloudflare Pages ou qualquer host estático, com as variáveis `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` e `VITE_SUPABASE_BUCKET` configuradas no ambiente de build. Não há rotas de servidor; sirva na raiz do domínio.
+
+Isso gera `dist-cloud/` com `base: /photoboard/` (assets em `/photoboard/assets/…`, imagens de login em `/photoboard/shots/…`) e o Supabase em nuvem embutido. O conteúdo de `dist-cloud/` é publicado na raiz da branch `main` de **GabOliveira12/photoboard**, junto com um `.nojekyll` vazio. O GitHub Pages está configurado para publicar a branch `main` na raiz; o link fica **https://gaboliveira12.github.io/photoboard/**.
+
+Para outro host estático, mantenha a base correspondente ao caminho público (ou use `/` em domínio próprio) e publique `dist-cloud/`. Não há rotas de servidor; o app é uma SPA estática que fala direto com o Supabase.
 
 ### 6. Trocar a senha compartilhada
 A senha padrão é `primavera123`. Para trocar, execute no SQL Editor (a senha não é armazenada em texto puro):
@@ -270,16 +264,16 @@ set value = encode(sha256(convert_to('SUA-NOVA-SENHA', 'UTF8')), 'hex')
 where key = 'app_password_sha256';
 ```
 
-Atualize também `VITE_APP_PASSWORD` se quiser manter o fallback coerente. A sessão existente nos navegadores continua válida até clicar em **Sair**/limpar o `localStorage`; não há expiração automática.
+Atualize também `VITE_APP_PASSWORD` em `.env.cloud` se quiser manter o fallback coerente e refaça o build/deploy. A sessão existente nos navegadores continua válida até clicar em **Sair**/limpar o `localStorage`; não há expiração automática.
 
 ### Checklist de verificação no Supabase hospedado
-- [ ] `storyboards` tem exatamente 1 linha `is_principal = true` (`Filme Principal`).
-- [ ] `shots` tem 69 linhas para o principal.
-- [ ] Bucket `shot-images` é público e contém `principal/shot-001.webp` … `shot-069.webp`.
-- [ ] `verify_app_password('primavera123')` retorna `true`; senha errada retorna `false`.
-- [ ] Em **Database → Publications → `supabase_realtime`**, as tabelas `storyboards`, `shots` e `shot_images` estão incluídas.
-- [ ] O cabeçalho mostra **Tempo real ativo** ao entrar.
-- [ ] Abrir o app em duas janelas anônimas, trocar a imagem ativa em uma e ver o card + toast na outra.
+- [x] `storyboards` tem exatamente 1 linha `is_principal = true` (`Filme Principal`).
+- [x] `shots` tem 69 linhas para o principal.
+- [x] Bucket `shot-images` é público e contém `principal/shot-001.webp` … `principal/shot-069.webp`.
+- [x] `verify_app_password('primavera123')` retorna `true`; senha errada retorna `false`.
+- [x] Em **Database → Publications → `supabase_realtime`**, as tabelas `storyboards`, `shots` e `shot_images` estão incluídas.
+- [x] O cabeçalho mostra **Tempo real ativo** ao entrar pelo GitHub Pages.
+- [x] Abrir o app em duas janelas anônimas, trocar a imagem ativa em uma e ver o card + toast na outra (coberto por `npm run test:cloud`).
 
 ## Modelo de dados
 
@@ -412,6 +406,17 @@ O teste usa `SUPABASE_SERVICE_ROLE_KEY` de `.env.local` para limpar apenas o que
 
 Os dados/PDFs de teste são gravados em `/tmp/pb-e2e-*.pdf`; o estado do banco é restaurado ao final.
 
+### Verificação da publicação em nuvem (`npm run test:cloud`)
+
+[`tests/cloud-check.mjs`](tests/cloud-check.mjs) testa o app **publicado** em <https://gaboliveira12.github.io/photoboard/> usando apenas a chave publicável de `.env.cloud` (sem `service_role`):
+
+- login errado/correto; previews da tela de login e imagens dos cards carregadas do Storage em nuvem;
+- upload no plano 1.1 e sincronização em tempo real entre duas sessões (trocar Original/Upload 1 e excluir upload);
+- criação de cópia pelo `+` (69 planos, 12 páginas, zero uploads, originais próprios), menu `⋯` visível, exclusão da cópia;
+- PDF do principal (13 páginas, 69 imagens) e retorno do banco ao estado inicial; zero erros de console.
+
+**Atenção:** o script limpa abas com prefixo `Teste Cloud` e **remove uploads do plano 1.1 do principal** no início e no fim para deixar o estado limpo. Não execute enquanto alguém estiver editando/uploads nesse plano no projeto de produção; é uma verificação de manutenção. Resultado da última execução: 10 grupos de verificação passaram, estado final `boards: ['Filme Principal']`, 69 planos, 0 uploads, 0 ativos; PDF com 4,18 MB, 13 páginas e 69 imagens.
+
 ## Estrutura de pastas
 
 ```text
@@ -447,26 +452,26 @@ photoboard/
 │   ├── shots/                   # 69 WebPs + contatos de conferência
 │   └── favicon.svg
 ├── scripts/
-│   ├── seed-supabase.mjs        # dados + upload das imagens
+│   ├── seed-supabase.mjs        # seed do Supabase LOCAL (dados + upload)
+│   ├── upload-cloud-images.mjs  # envia as 69 imagens ao bucket do Supabase em nuvem
 │   ├── merge-data.mjs           # valida e combina os lotes do PDF
-│   ├── public-server.mjs        # estáticos + proxy same-origin (REST/Storage/Realtime)
-│   ├── public-watchdog.mjs      # monitora/recria o túnel e atualiza o portal GabOliveira12/photoboard
-│   ├── start-public-demo.sh     # sobe proxy + túnel + watchdog e imprime o portal estável
-│   ├── stop-public-demo.sh
 │   └── extract-part-a.py / b.py # extração reprodutível do PDF
 ├── supabase/
 │   ├── migrations/20261217000000_photoboard_init.sql
-│   ├── seed.sql                 # vazio de propósito (seed é via npm run seed)
+│   ├── cloud-seed.sql           # principal + 69 planos para o SQL Editor (nuvem)
+│   ├── seed.sql                 # vazio de propósito (seed local é via npm run seed)
 │   └── config.jsonc
 ├── tests/
-│   ├── e2e.mjs                  # 19 etapas
+│   ├── e2e.mjs                  # 19 etapas (Supabase local)
+│   ├── cloud-check.mjs          # verificação da publicação em nuvem
 │   └── fixtures/                # 6 imagens de teste para upload
 ├── screenshots/                 # capturas usadas neste README
 ├── exports/Filme Principal.pdf  # PDF de exemplo (capa + 12 páginas)
 ├── reference/                   # PDF original + imagem de referência
-├── dist-public/                 # build same-origin servido no link público (gerado)
-├── .public-demo/                # PID/URL/logs do túnel público (gerado, gitignored)
-├── .env.example / .env.local
+├── dist-cloud/                  # build publicado no GitHub Pages (gerado)
+├── .env.example
+├── .env.local                   # Supabase local (gitignored)
+├── .env.cloud                   # Supabase em nuvem + base /photoboard/ (gitignored)
 └── README.md
 ```
 
@@ -475,7 +480,8 @@ photoboard/
 - **Senha compartilhada ≠ autenticação por usuário.** O portão de senha é único para toda a equipe, como pedido. A chave `anon` do Supabase é pública no bundle; as políticas RLS permitem leitura/escrita a quem tem essa chave. Quem souber a URL/chave consegue falar diretamente com a API, mesmo sem a tela de login. Para dados sensíveis ou múltiplas equipes, migre para **Supabase Auth** com RLS por usuário/organização. O README não promete isolamento multi-tenant.
 - A senha é guardada como SHA-256 no servidor (`app_config`), não em texto puro. O fallback `VITE_APP_PASSWORD` é apenas uma conveniência caso a RPC ainda não tenha sido instalada; não é uma proteção real.
 - O bucket é **público** (URLs diretas para o PDF e o carregamento de imagens). Para conteúdo privado, use bucket privado + URLs assinadas e políticas mais restritas.
-- O storyboard principal é protegido por UI e por triggers no banco; administradores com `service_role` conseguem manutenção/seed. O seed usa essa chave apenas no servidor/local.
+- O storyboard principal é protegido por UI e por triggers no banco; administradores com `service_role`/`postgres` conseguem manutenção/seed. No Supabase local, o seed usa `SUPABASE_SERVICE_ROLE_KEY` (`.env.local`). Em produção, a carga foi feita pelo SQL Editor (`supabase/cloud-seed.sql`) e upload com a chave publicável; a chave secreta (`sb_secret_…`) **não** está no repositório, no bundle nem no `.env.cloud`.
+- **Plano Free do Supabase:** o projeto em nuvem pode ser pausado após longo período sem uso; reative no dashboard. O GitHub Pages e o Supabase são serviços externos à conta GabOliveira12.
 - **Sessão:** `localStorage` sem expiração; sair limpa. Não há “esqueci a senha” — a troca é via SQL.
 - **Limites:** até 5 uploads por plano, 10 MB por imagem, JPG/PNG/WebP; número do plano até 24 caracteres; descrição até 2000; nome do storyboard até 80.
 - **`Em uso`:** aparece em todos os cards, inclusive quando a imagem ativa é o Original — cumprindo literalmente “a imagem ativa mostra um selo Em uso”. O seletor e o PDF indicam `ORIGINAL` vs `UPLOAD N`.
@@ -491,11 +497,15 @@ photoboard/
 
 | Sintoma | Causa provável / solução |
 | --- | --- |
-| Tela “O banco ainda não tem storyboards” | Rode `npm run seed` com `SUPABASE_SERVICE_ROLE_KEY` configurada. |
+| Tela “O banco ainda não tem storyboards” | **Local:** rode `npm run seed` com `SUPABASE_SERVICE_ROLE_KEY` configurada. **Nuvem:** execute `supabase/cloud-seed.sql` no SQL Editor do projeto. |
 | “O bucket `shot-images` não foi encontrado” | A migration não foi aplicada ou o bucket não foi criado; rode o bloco de Storage da migration ou crie o bucket manualmente. |
 | Erro de permissão / `row-level security` | Verifique se a migration completa rodou (políticas + grants). |
 | Realtime não atualiza | Confirme as três tabelas na publicação `supabase_realtime`; veja o status **Tempo real ativo**; recarregue a página. |
-| Tela “Conecte o PhotoBoard ao Supabase” | Faltam `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` em `.env.local`; reinicie o `npm run dev`. |
+| Tela “Conecte o PhotoBoard ao Supabase” | Faltam `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` em `.env.local` (dev) ou `.env.cloud` (build); refaça o build. |
+| Site não abre em outra rede | Use o link fixo <https://gaboliveira12.github.io/photoboard/>. Não depende mais deste Mac; confira o status do GitHub Pages e se o projeto Supabase está ativo (plano Free pode pausar). |
+| Imagens dos planos retornam 404 na nuvem | Rode `npm run upload:cloud` para enviar as 69 imagens ao bucket `shot-images`. |
+| `npm run build:cloud` gera caminhos errados | Use o comando do projeto (base `/photoboard/`); o `VITE_BASE_PATH` de `.env.cloud` documenta o caminho público. |
+| `npm run test:cloud` apagou upload do plano 1.1 | É o comportamento esperado do script de verificação (limpa o plano 1.1 e abas `Teste Cloud`); rode-o apenas em manutenção. |
 | Login não aceita `primavera123` | A RPC/hash de `app_config` não existe. Rode a migration ou redefina o hash com o SQL de troca de senha. |
 | `supabase start` não encontra `config.toml` | Você está com CLI 2.x; rode `supabase init` e preserve a migration (ou use o fluxo de SQL Editor em produção). |
 | Seed falha em “estrutura do storyboard principal está protegida” | O principal já foi carregado/alterado. Em banco novo o seed funciona; para recomeçar, `supabase db reset` (local) ou limpe o principal no projeto. |
